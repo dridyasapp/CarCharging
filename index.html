@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cas UT">
+<meta name="theme-color" content="#007f7d">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Cas UT Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, like the car's own app — numbers first, no fuss
+   IDEA: the charging screen on the UT's centre display: one big battery gauge, the bill beside it
+   PICTURE: teal header band with this month's cost large + battery bar of the last session
+   COLOUR and TYPE: white ground, ink, teal #007f7d dominant field, amber #f2a900 only for bills due; Figtree
+   LAYOUT: phone-first single column, bottom tab bar with safe-area padding */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f7,#0c1314);--card:light-dark(#fff,#152022);--ink:light-dark(#0f1a1c,#e8f1f1);--mute:light-dark(#5d6d70,#93a6a8);--line:light-dark(#e1e8e9,#243235);--teal:#007f7d;--teal2:light-dark(#e3f3f2,#123634);--amber:#f2a900;--red:light-dark(#c62828,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:15px;opacity:.9}
+.big{font-size:clamp(36px,11vw,52px);font-weight:800;line-height:1.05;margin:10px 0 2px;white-space:nowrap}
+.sub{font-size:15px;opacity:.88}
+.gauge{margin-top:16px;background:rgba(255,255,255,.2);border-radius:12px;height:34px;position:relative;overflow:hidden}
+.gauge i{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:12px 0 0 12px;transition:width .6s}
+.gauge b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:14px;mix-blend-mode:normal}
+.gauge s{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.45);text-decoration:none}
+main{padding:16px max(5vw,14px) calc(env(safe-area-inset-bottom) + 96px);max-width:720px;margin:0 auto}
+h2{font-size:20px;margin:22px 0 10px;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--mute);font-size:13px}.stat strong{font-size:19px;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row .r{text-align:right;white-space:nowrap}.mute{color:var(--mute);font-size:14px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.bar span:last-child{text-align:right;white-space:nowrap}.bar div{height:14px;background:var(--teal2);border-radius:7px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--teal);border-radius:7px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;font:16px Figtree,system-ui,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:46px;border-radius:12px;border:0;padding:0 16px;cursor:pointer;background:var(--teal);color:#fff}
+button.ghost{background:var(--teal2);color:var(--ink)}button.warn{background:transparent;color:var(--red);padding:0 8px}
+button.full{width:100%;margin-top:14px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.calc{background:var(--teal2);border-radius:12px;padding:12px;margin-top:14px;font-size:15px}
+.calc strong{font-size:24px;display:block}
+.due{border-left:5px solid var(--amber)}.late{border-left:5px solid var(--red)}.paid{opacity:.7}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--teal2);white-space:nowrap}
+.pill.a{background:var(--amber);color:#1b1400}.pill.r{background:var(--red);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;color:var(--mute);border-radius:0;font-size:12px;padding:8px 2px 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--teal);font-weight:800}
+.view{display:none}.view.on{display:block}
+.live{background:var(--amber);color:#1b1400;border-radius:14px;padding:14px;margin-bottom:12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.on{opacity:1}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+.cs{border:2px solid var(--teal)}.cs h3{margin:0 0 4px;font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{flex:1;min-width:64px;background:var(--teal2);color:var(--ink)}.chips button.on{background:var(--teal);color:#fff}
+.eta{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap}
+.eta .t{font-size:clamp(40px,13vw,56px);font-weight:800;line-height:1;white-space:nowrap}
+.live .t{font-size:clamp(40px,13vw,56px);font-weight:800;line-height:1;white-space:nowrap}
+.prog{height:22px;background:rgba(0,0,0,.15);border-radius:11px;overflow:hidden;margin:12px 0 4px;position:relative}.prog i{position:absolute;inset:0 auto 0 0;background:#1b1400;border-radius:11px}
+.prog u{position:absolute;top:0;bottom:0;width:3px;background:#fff;text-decoration:none}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:15px}.chk input{width:24px;min-height:24px;height:24px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+@media(prefers-reduced-motion:reduce){.gauge i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><span>AION UT Premium · 60 kWh</span><span id="syncState"></span></div>
+  <div class="big" id="hCost">Rp0</div>
+  <div class="sub" id="hSub">Biaya charging bulan ini</div>
+  <div class="gauge" aria-label="Sesi terakhir"><s id="gFrom"></s><i id="gTo" style="width:0"></i><b id="gTxt">Belum ada sesi</b></div>
+</header>
+
+<main>
+<section class="view on" id="v-home">
+  <div id="liveBox"></div>
+  <div class="grid3">
+    <div class="stat"><small>kWh dari PLN</small><strong id="sKwh">0</strong></div>
+    <div class="stat"><small>Biaya/km</small><strong id="sPerKm">–</strong></div>
+    <div class="stat"><small>Sesi</small><strong id="sCount">0</strong></div>
+  </div>
+  <h2>Tagihan terdekat</h2>
+  <div id="homeBills"></div>
+  <h2>6 bulan terakhir</h2>
+  <div class="card" id="chart"></div>
+  <h2>Sesi terakhir</h2>
+  <div class="card" id="homeSessions"></div>
+</section>
+
+<section class="view" id="v-add">
+  <h2 id="formTitle">Catat charging</h2>
+  <div class="card">
+    <form id="fSess" style="margin-top:-12px">
+      <div class="two">
+        <div><label for="fDate">Tanggal</label><input type="date" id="fDate" required></div>
+        <div><label for="fCharger">Charger</label><select id="fCharger"><option>Portable</option><option>Wallbox</option><option>SPKLU AC</option><option>SPKLU DC</option></select></div>
+      </div>
+      <div class="two">
+        <div><label for="fT1">Jam mulai</label><input type="time" id="fT1"></div>
+        <div><label for="fT2">Jam selesai</label><input type="time" id="fT2"></div>
+      </div>
+      <div class="two">
+        <div><label for="fS1">Baterai awal %</label><input type="number" inputmode="decimal" id="fS1" min="0" max="100" required></div>
+        <div><label for="fS2">Baterai akhir %</label><input type="number" inputmode="decimal" id="fS2" min="0" max="100" required></div>
+      </div>
+      <div class="two">
+        <div><label for="fKwh">kWh di charger (opsional)</label><input type="number" inputmode="decimal" step="0.01" id="fKwh" placeholder="otomatis"></div>
+        <div><label for="fOdo">Odometer km (opsional)</label><input type="number" inputmode="numeric" id="fOdo"></div>
+      </div>
+      <div id="fPriceWrap" hidden><label for="fPrice">Total bayar SPKLU (Rp)</label><input type="number" inputmode="numeric" id="fPrice"></div>
+      <label for="fNote">Catatan</label><input id="fNote" maxlength="120" placeholder="mis. cas malam, garasi">
+      <div class="calc" id="fCalc"></div>
+      <button class="full" type="submit" id="fSave">Simpan sesi</button>
+      <button class="full ghost" type="button" id="fCancel" hidden>Batal edit</button>
+    </form>
+  </div>
+</section>
+
+<section class="view" id="v-hist">
+  <h2>Riwayat charging</h2>
+  <label for="hMonth">Bulan</label><select id="hMonth"></select>
+  <div class="card" id="histList" style="margin-top:12px"></div>
+</section>
+
+<section class="view" id="v-bills">
+  <h2>Tagihan &amp; pengingat</h2>
+  <div id="billList"></div>
+  <div class="card">
+    <strong>Pengingat di iPhone</strong>
+    <p class="mute" style="margin:6px 0 0">Unduh file kalender, lalu buka di iPhone → Tambahkan ke Kalender. Tiap tagihan berulang tiap bulan dengan alarm H-3 dan hari-H jam 09.00.</p>
+    <button class="full" id="btnIcs" type="button">Unduh pengingat (.ics)</button>
+  </div>
+  <h2 id="billFormTitle">Tambah tagihan</h2>
+  <form class="card" id="fBill">
+    <label for="bName">Nama</label><input id="bName" required maxlength="40" placeholder="mis. Internet, PDAM, Cicilan mobil">
+    <div class="two">
+      <div><label for="bAmt">Nominal (Rp)</label><input type="number" inputmode="numeric" id="bAmt" placeholder="0 = bervariasi"></div>
+      <div><label for="bDay">Jatuh tempo tgl</label><input type="number" inputmode="numeric" id="bDay" min="1" max="28" required value="20"></div>
+    </div>
+    <button class="full" type="submit">Simpan tagihan</button>
+  </form>
+</section>
+
+<section class="view" id="v-set">
+  <h2>Pengaturan</h2>
+  <form class="card" id="fSet">
+    <div class="two">
+      <div><label for="cTarif">Tarif PLN (Rp/kWh)</label><input type="number" step="0.01" inputmode="decimal" id="cTarif"></div>
+      <div><label for="cPpj">Pajak PBJT/PPJ %</label><input type="number" step="0.1" inputmode="decimal" id="cPpj"></div>
+    </div>
+    <div class="two">
+      <div><label for="cBat">Kapasitas baterai (kWh)</label><input type="number" step="0.1" inputmode="decimal" id="cBat"></div>
+      <div><label for="cEff">Efisiensi charger %</label><input type="number" inputmode="decimal" id="cEff"></div>
+    </div>
+    <div class="two">
+      <div><label for="cKw">Daya portable charger (kW)</label><input type="number" step="0.1" inputmode="decimal" id="cKw"></div>
+      <div><label for="cVa">Daya rumah (VA)</label><input type="number" inputmode="numeric" id="cVa"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="cNight"> Diskon 30% jam 22.00–05.00</label>
+    <p class="mute" style="margin:4px 0 0">Diskon ini hanya untuk Home Charging PLN yang terdaftar. Portable charger di stopkontak biasa umumnya tidak dapat — biarkan mati jika ragu.</p>
+    <button class="full" type="submit">Simpan pengaturan</button>
+  </form>
+  <details class="card">
+    <summary>Cadangan data</summary>
+    <p class="mute">Salin teks ini untuk backup, atau tempel backup lalu tekan Pulihkan.</p>
+    <textarea id="bk" rows="5"></textarea>
+    <div class="btns"><button class="ghost" id="btnCopy" type="button">Salin backup</button><button class="ghost" id="btnRestore" type="button">Pulihkan</button></div>
+    <div class="btns"><button id="btnBkFile" type="button">Unduh file backup</button><label class="ghost" style="margin:0;display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px;background:var(--teal2);cursor:pointer">Pulihkan dari file<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
+  </details>
+  <details class="card">
+    <summary>Log aktivitas</summary>
+    <div id="logList"></div>
+  </details>
+  <details class="card">
+    <summary>Catatan update <span class="mute" id="verTag"></span></summary>
+    <div id="chgList"></div>
+  </details>
+  <p class="mute">Tarif default: R-3 6.600 VA ke atas, Rp1.699,53/kWh (berlaku Q4 2026). Pajak penerangan beda tiap daerah — cek di struk PLN Mobile.</p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+  <button data-v="add"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Catat</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Riwayat</button>
+  <button data-v="bills"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Tagihan</button>
+  <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg>Setelan</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp' + Math.round(n || 0).toLocaleString('id-ID');
+const num = (n, d = 1) => (+n || 0).toLocaleString('id-ID', {maximumFractionDigits: d});
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ym = d => d.slice(0, 7);
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const ymLabel = k => BLN[+k.slice(5) - 1] + ' ' + k.slice(0, 4);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const DEFAULT = {
+  cfg: {tarif: 1699.53, ppj: 3, bat: 60, eff: 88, kw: 3.5, va: 11000, night: false},
+  sessions: [], live: null,
+  bills: [{id: 'pln', name: 'Listrik PLN Pascabayar', amt: 0, day: 20, paid: {}, pln: true}]
+};
+let S = structuredClone(DEFAULT), editId = null, editBill = null;
+const VERSION = '1.2.0';
+const CHANGES = [
+  ['1.2.0', '2026-11-28', ['Versi mandiri untuk GitHub Pages: bisa dipasang di Layar Utama iPhone dan jalan offline', 'Data tersimpan di iPhone, plus backup/pulihkan file JSON', 'Log aktivitas dan catatan update di Setelan']],
+  ['1.1.0', '2026-11-28', ['Tombol Charge sekarang: atur target %, jam cabut otomatis', 'Progres sesi dan perkiraan persen baterai live', 'Alarm cabut charger ke Kalender iPhone']],
+  ['1.0.0', '2026-11-28', ['Catat sesi charging, biaya PLN R-3 11.000 VA', 'Ringkasan bulanan, biaya per km, grafik 6 bulan', 'Tagihan bulanan dengan pengingat Kalender (.ics)']]
+];
+function logAct(t){ S.log = S.log || []; S.log.unshift({t: Date.now(), m: t}); S.log = S.log.slice(0, 100); }
+
+/* ---------- storage: localStorage di perangkat ini ---------- */
+const LS = 'casut-v1';
+function lsGet(){ try { return JSON.parse(localStorage.getItem(LS)); } catch(e){ return null; } }
+function lsSet(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+function merge(d){ if(!d) return; S = Object.assign(structuredClone(DEFAULT), d); S.cfg = Object.assign({}, DEFAULT.cfg, d.cfg || {}); }
+function save(){ lsSet(); $('syncState').textContent = 'tersimpan ✓'; }
+merge(lsGet());
+
+/* ---------- hitungan ---------- */
+function calc(s){
+  const c = S.cfg;
+  const batKwh = Math.max(0, (s.s2 - s.s1) / 100 * c.bat);
+  const grid = s.kwh > 0 ? +s.kwh : batKwh / (c.eff / 100);
+  let cost, disc = false;
+  if(s.charger === 'SPKLU AC' || s.charger === 'SPKLU DC'){ cost = +s.price || 0; }
+  else {
+    const h = s.t1 ? +s.t1.slice(0, 2) : 12;
+    disc = c.night && (h >= 22 || h < 5);
+    cost = grid * c.tarif * (disc ? 0.7 : 1) * (1 + c.ppj / 100);
+  }
+  const hrs = grid / (c.kw || 1);
+  return {batKwh, grid, cost, disc, hrs, km: batKwh * 8.8};
+}
+const home = s => s.charger !== 'SPKLU AC' && s.charger !== 'SPKLU DC';
+function monthAgg(k){
+  const list = S.sessions.filter(s => ym(s.date) === k);
+  let kwh = 0, cost = 0, homeKwh = 0, homeCost = 0;
+  list.forEach(s => { const r = calc(s); kwh += r.grid; cost += r.cost; if(home(s)){ homeKwh += r.grid; homeCost += r.cost; } });
+  return {list, kwh, cost, homeKwh, homeCost};
+}
+function perKm(){
+  const o = S.sessions.filter(s => s.odo > 0).sort((a, b) => a.odo - b.odo);
+  if(o.length < 2) return null;
+  let cost = 0; for(let i = 1; i < o.length; i++) cost += calc(o[i]).cost;
+  const km = o[o.length - 1].odo - o[0].odo;
+  return km > 0 ? cost / km : null;
+}
+
+/* ---------- tagihan ---------- */
+function billStatus(b){
+  const now = new Date(), k = today().slice(0, 7);
+  if(b.paid && b.paid[k]) return {cls: 'paid', pill: '<span class="pill">Lunas</span>', days: 99};
+  const due = new Date(now.getFullYear(), now.getMonth(), b.day);
+  const days = Math.ceil((due - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  if(days < 0) return {cls: 'late', pill: '<span class="pill r">Telat ' + (-days) + ' hari</span>', days};
+  if(days <= 5) return {cls: 'due', pill: '<span class="pill a">' + (days ? days + ' hari lagi' : 'Hari ini') + '</span>', days};
+  return {cls: '', pill: '<span class="pill">tgl ' + b.day + '</span>', days};
+}
+function prevMonthKey(){ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function billCard(b, actions){
+  const st = billStatus(b), k = today().slice(0, 7);
+  let extra = '';
+  if(b.pln){
+    const pm = prevMonthKey(), a = monthAgg(pm);
+    extra = '<div class="mute">Porsi mobil di tagihan ini (pemakaian ' + ymLabel(pm) + '): <b>' + rp(a.homeCost) + '</b> · ' + num(a.homeKwh) + ' kWh</div>';
+  }
+  const amt = b.paid && b.paid[k] ? rp(b.paid[k]) : (b.amt ? rp(b.amt) : 'bervariasi');
+  return '<div class="card ' + st.cls + '"><div class="row" style="padding-top:0"><div><strong>' + esc(b.name) + '</strong><div class="mute">Jatuh tempo tiap tgl ' + b.day + '</div></div><div class="r">' + st.pill + '<div><b>' + amt + '</b></div></div></div>' + extra +
+    (actions ? '<div class="btns">' + (b.paid && b.paid[k] ? '<button class="ghost" data-unpay="' + b.id + '">Batal lunas</button>' : '<button data-pay="' + b.id + '">Tandai lunas</button>') +
+    '<button class="ghost" data-ebill="' + b.id + '">Ubah</button>' + (b.pln ? '' : '<button class="warn" data-dbill="' + b.id + '">Hapus</button>') + '</div>' : '') + '</div>';
+}
+
+/* ---------- render ---------- */
+function sessRow(s, act){
+  const r = calc(s);
+  return '<div class="row"><div><strong>' + new Date(s.date + 'T00:00').toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}) + ' · ' + num(s.s1, 0) + '→' + num(s.s2, 0) + '%</strong>' +
+    '<div class="mute">' + esc(s.charger) + ' · ' + num(r.grid, 2) + ' kWh' + (s.t1 ? ' · ' + esc(s.t1) + (s.t2 ? '–' + esc(s.t2) : '') : '') + (r.disc ? ' · diskon malam' : '') + (s.note ? ' · ' + esc(s.note) : '') + '</div>' +
+    (act ? '<div class="btns" style="margin-top:6px"><button class="ghost" data-edit="' + s.id + '" style="min-height:36px">Ubah</button><button class="warn" data-del="' + s.id + '" style="min-height:36px">Hapus</button></div>' : '') +
+    '</div><div class="r"><b>' + rp(r.cost) + '</b></div></div>';
+}
+function render(){
+  const k = today().slice(0, 7), a = monthAgg(k);
+  $('hCost').textContent = rp(a.cost);
+  $('hSub').textContent = 'Biaya charging ' + ymLabel(k) + ' · rumah ' + rp(a.homeCost);
+  $('sKwh').textContent = num(a.kwh);
+  $('sCount').textContent = a.list.length;
+  const pk = perKm(); $('sPerKm').textContent = pk ? rp(pk) : '–';
+  const last = [...S.sessions].sort((x, y) => (y.date + (y.t1 || '')).localeCompare(x.date + (x.t1 || '')))[0];
+  if(last){ $('gFrom').style.width = last.s1 + '%'; $('gTo').style.width = last.s2 + '%'; $('gTxt').textContent = 'Terakhir: ' + num(last.s1, 0) + '% → ' + num(last.s2, 0) + '%'; }
+
+  renderLive();
+
+  // bills
+  const sorted = [...S.bills].sort((x, y) => billStatus(x).days - billStatus(y).days);
+  $('homeBills').innerHTML = sorted.slice(0, 2).map(b => billCard(b, false)).join('');
+  $('billList').innerHTML = sorted.map(b => billCard(b, true)).join('');
+
+  // chart
+  const months = []; const d = new Date(); d.setDate(1);
+  for(let i = 5; i >= 0; i--){ const x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push(x.getFullYear() + '-' + pad(x.getMonth() + 1)); }
+  const vals = months.map(m => monthAgg(m).cost), max = Math.max(...vals, 1);
+  $('chart').innerHTML = months.map((m, i) => '<div class="bar"><span>' + BLN[+m.slice(5) - 1] + '</span><div><i style="width:' + (vals[i] / max * 100) + '%"></i></div><span>' + rp(vals[i]) + '</span></div>').join('');
+
+  const recent = [...S.sessions].sort((x, y) => (y.date + (y.t1 || '')).localeCompare(x.date + (x.t1 || ''))).slice(0, 4);
+  $('homeSessions').innerHTML = recent.length ? recent.map(s => sessRow(s, false)).join('') : '<div class="empty">Belum ada sesi. Tekan Catat untuk mulai.</div>';
+
+  // history months
+  const keys = [...new Set([k, ...S.sessions.map(s => ym(s.date))])].sort().reverse();
+  const cur = $('hMonth').value || k;
+  $('hMonth').innerHTML = keys.map(x => '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + ymLabel(x) + '</option>').join('');
+  renderHist();
+  renderCalc();
+}
+/* ---------- charge sekarang ---------- */
+let csNow = '', csTarget = 90;
+const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const dayTag = ts => { const a = new Date(ts), b = new Date(); const n = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); return n === 1 ? ' besok' : n > 1 ? ' +' + n + ' hari' : ''; };
+function plan(s1, target){
+  const c = S.cfg, bat = Math.max(0, (target - s1) / 100 * c.bat), grid = bat / (c.eff / 100);
+  const hrs = grid / (c.kw || 1), h = new Date().getHours();
+  const cost = grid * c.tarif * (c.night && (h >= 22 || h < 5) ? 0.7 : 1) * (1 + c.ppj / 100);
+  return {bat, grid, hrs, cost};
+}
+const dur = h => { const m = Math.round(h * 60); return (m >= 60 ? Math.floor(m / 60) + ' j ' : '') + (m % 60) + ' m'; };
+function liveSoc(L){
+  const c = S.cfg, hrs = (Date.now() - L.startTs) / 36e5;
+  return Math.min(L.target, L.s1 + hrs * c.kw * (c.eff / 100) / c.bat * 100);
+}
+function renderLive(){
+  const box = $('liveBox');
+  if(S.live && S.live.startTs){
+    const L = S.live, soc = liveSoc(L), left = Math.max(0, (L.etaTs - Date.now()) / 36e5), done = left <= 0;
+    const prog = done ? 100 : Math.min(100, Math.max(0, (Date.now() - L.startTs) / (L.etaTs - L.startTs) * 100));
+    const pr = (S.cfg.kw * (S.cfg.eff / 100) / S.cfg.bat * 100);
+    box.innerHTML = '<div class="live"><div>' + (done ? 'Sudah sampai target ' : 'Sedang charging ke ') + num(L.target, 0) + '% · mulai ' + esc(L.t1) + '</div>' +
+      '<div class="eta" style="margin-top:8px"><div><div style="font-size:14px">Cabut jam' + dayTag(L.etaTs) + '</div><div class="t">' + hm(L.etaTs) + '</div></div><div style="text-align:right"><div style="font-size:14px">' + (done ? 'Siap dicabut' : 'Sisa ' + dur(left)) + '</div><div style="font-size:24px;font-weight:800">± ' + num(soc, 0) + '%</div><div style="font-size:13px">baterai sekarang</div></div></div>' +
+      '<div class="prog"><i style="width:' + soc + '%"></i><u style="left:' + L.target + '%"></u></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px"><span>' + num(L.s1, 0) + '% awal</span><span>target ' + num(L.target, 0) + '%</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:rgba(255,255,255,.4);border-radius:12px;padding:10px 12px;margin-bottom:10px"><div><div style="font-size:14px">Progres sesi</div><div style="font-size:34px;font-weight:800;line-height:1.1">' + num(prog, 0) + '%</div></div>' +
+      '<div style="text-align:right;font-size:14px">+' + num(soc - L.s1, 1) + '% masuk<br>± ' + num(pr, 1) + '% per jam</div></div>' +
+      '<div style="font-size:14px">Estimasi biaya ' + rp(plan(L.s1, L.target).cost) + ' · persen di atas cuma perkiraan, cek di layar mobil</div>' +
+      '<div class="btns"><button id="btnFinish" style="background:#1b1400">Selesai &amp; catat</button>' + '<button class="ghost" id="btnAlarm" style="background:rgba(255,255,255,.55);color:#1b1400">Alarm cabut di iPhone</button>' + '<button class="warn" id="btnAbort" style="color:#1b1400">Batal</button></div></div>';
+    return;
+  }
+  const s1 = +csNow, ok = csNow !== '' && s1 < csTarget, p = ok ? plan(s1, csTarget) : null;
+  box.innerHTML = '<div class="card cs"><h3>Charge sekarang</h3><div class="mute">Portable ' + num(S.cfg.kw) + ' kW · ubah di Setelan</div>' +
+    '<label for="csNow">Baterai sekarang %</label><input id="csNow" type="number" inputmode="numeric" min="0" max="100" placeholder="lihat di layar mobil" value="' + esc(csNow) + '">' +
+    '<label>Target</label><div class="chips">' + [80, 90, 100].map(t => '<button type="button" data-tgt="' + t + '" class="' + (t === csTarget ? 'on' : '') + '">' + t + '%</button>').join('') +
+    '<input id="csT" type="number" inputmode="numeric" min="1" max="100" value="' + csTarget + '" aria-label="Target lain %" style="flex:1;min-width:70px;text-align:center"></div>' +
+    '<div class="eta"><div><div class="mute" id="csDay">Cabut jam' + (ok ? dayTag(Date.now() + p.hrs * 36e5) : '') + '</div><div class="t" id="csEta">' + (ok ? hm(Date.now() + p.hrs * 36e5) : '--:--') + '</div></div>' +
+    '<div style="text-align:right" id="csInfo">' + (ok ? '<b>' + dur(p.hrs) + '</b><div class="mute">' + num(p.grid, 1) + ' kWh · ' + rp(p.cost) + '</div>' : '<span class="mute">isi baterai sekarang</span>') + '</div></div>' +
+    '<button class="full" id="btnGo" type="button"' + (ok ? '' : ' disabled style="opacity:.5"') + '>Mulai charge</button></div>';
+}
+function csUpdate(){
+  const s1 = +csNow, ok = csNow !== '' && s1 < csTarget, p = ok ? plan(s1, csTarget) : null;
+  $('csEta').textContent = ok ? hm(Date.now() + p.hrs * 36e5) : '--:--';
+  $('csDay').textContent = 'Cabut jam' + (ok ? dayTag(Date.now() + p.hrs * 36e5) : '');
+  $('csInfo').innerHTML = ok ? '<b>' + dur(p.hrs) + '</b><div class="mute">' + num(p.grid, 1) + ' kWh · ' + rp(p.cost) + '</div>' : '<span class="mute">' + (csNow === '' ? 'isi baterai sekarang' : 'target harus di atas baterai sekarang') + '</span>';
+  const g = $('btnGo'); g.disabled = !ok; g.style.opacity = ok ? '' : '.5';
+  document.querySelectorAll('[data-tgt]').forEach(b => b.classList.toggle('on', +b.dataset.tgt === csTarget));
+}
+$('liveBox').addEventListener('input', e => {
+  if(e.target.id === 'csNow'){ csNow = e.target.value; csUpdate(); }
+  if(e.target.id === 'csT'){ csTarget = Math.min(100, +e.target.value || 0); csUpdate(); }
+});
+$('liveBox').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.tgt){ csTarget = +t.dataset.tgt; $('csT').value = csTarget; csUpdate(); }
+  if(t.id === 'btnGo'){
+    const s1 = +csNow, p = plan(s1, csTarget), now = Date.now();
+    S.live = {date: today(), t1: nowTime(), s1, target: csTarget, charger: 'Portable', startTs: now, etaTs: now + p.hrs * 36e5};
+    logAct('Mulai charge ' + s1 + '% → ' + csTarget + '%'); save(); renderLive(); toast('Cabut jam ' + hm(S.live.etaTs));
+  }
+  if(t.id === 'btnAbort'){ if(t.dataset.sure){ S.live = null; save(); renderLive(); } else { t.dataset.sure = 1; t.textContent = 'Yakin batal?'; } }
+  if(t.id === 'btnAlarm' && dl){
+    const L = S.live, f = ts => { const d = new Date(ts); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z'; };
+    const cal = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CasUT//ID', 'BEGIN:VEVENT', 'UID:cabut-' + L.startTs + '@aion', 'DTSTAMP:' + f(Date.now()),
+      'DTSTART:' + f(L.etaTs), 'DURATION:PT15M', 'SUMMARY:Cabut charger AION UT (' + L.target + '%)',
+      'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:10 menit lagi cabut charger', 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Waktunya cabut charger', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    try { await dl.save({filename: 'cabut-charger.ics', data: cal}); toast('Buka file → Tambahkan ke Kalender'); } catch(err){ toast('Unduhan dibatalkan'); }
+  }
+});
+setInterval(() => { if(S.live && S.live.startTs && $('v-home').classList.contains('on')) renderLive(); }, 10000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && S.live && S.live.startTs) renderLive(); });
+
+function renderHist(){
+  const k = $('hMonth').value || today().slice(0, 7), a = monthAgg(k);
+  const list = [...a.list].sort((x, y) => (y.date + (y.t1 || '')).localeCompare(x.date + (x.t1 || '')));
+  $('histList').innerHTML = (list.length ? '<div class="row" style="padding-top:0"><div><strong>Total ' + ymLabel(k) + '</strong><div class="mute">' + num(a.kwh) + ' kWh · ' + list.length + ' sesi</div></div><div class="r"><b>' + rp(a.cost) + '</b></div></div>' + list.map(s => sessRow(s, true)).join('') : '<div class="empty">Tidak ada sesi di bulan ini.</div>');
+}
+function formVal(){
+  return {date: $('fDate').value, charger: $('fCharger').value, t1: $('fT1').value, t2: $('fT2').value,
+    s1: +$('fS1').value || 0, s2: +$('fS2').value || 0, kwh: +$('fKwh').value || 0, odo: +$('fOdo').value || 0,
+    price: +$('fPrice').value || 0, note: $('fNote').value.trim()};
+}
+function renderCalc(){
+  const v = formVal(); $('fPriceWrap').hidden = home(v);
+  if(v.s2 <= v.s1 && !v.kwh){ $('fCalc').innerHTML = '<span class="mute">Isi baterai awal dan akhir untuk melihat estimasi.</span>'; return; }
+  const r = calc(v);
+  $('fCalc').innerHTML = '<strong>' + rp(r.cost) + '</strong>' + num(r.grid, 2) + ' kWh dari listrik · ' + num(r.batKwh, 2) + ' kWh masuk baterai' +
+    (home(v) ? '<br>Estimasi lama: ' + num(r.hrs, 1) + ' jam di ' + num(S.cfg.kw) + ' kW' + (r.disc ? ' · diskon malam 30%' : '') : '') + '<br>± ' + num(r.km, 0) + ' km jarak tempuh';
+}
+function resetForm(){
+  $('fSess').reset(); $('fDate').value = today(); editId = null;
+  $('formTitle').textContent = 'Catat charging'; $('fSave').textContent = 'Simpan sesi'; $('fCancel').hidden = true; renderCalc();
+}
+function fillForm(s){
+  $('fDate').value = s.date; $('fCharger').value = s.charger; $('fT1').value = s.t1 || ''; $('fT2').value = s.t2 || '';
+  $('fS1').value = s.s1; $('fS2').value = s.s2 || ''; $('fKwh').value = s.kwh || ''; $('fOdo').value = s.odo || '';
+  $('fPrice').value = s.price || ''; $('fNote').value = s.note || ''; renderCalc();
+}
+function fillSet(){ const c = S.cfg; $('cTarif').value = c.tarif; $('cPpj').value = c.ppj; $('cBat').value = c.bat; $('cEff').value = c.eff; $('cKw').value = c.kw; $('cVa').value = c.va; $('cNight').checked = c.night; }
+function renderLog(){
+  const L = S.log || [];
+  $('logList').innerHTML = L.length ? L.map(x => '<div class="row"><div>' + esc(x.m) + '</div><div class="r mute">' + new Date(x.t).toLocaleString('id-ID', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</div></div>').join('') : '<div class="empty">Belum ada aktivitas.</div>';
+  $('verTag').textContent = 'v' + VERSION;
+  $('chgList').innerHTML = CHANGES.map(c => '<div class="row" style="display:block"><strong>v' + c[0] + '</strong> <span class="mute">' + c[1] + '</span><ul style="margin:6px 0 0;padding-left:20px">' + c[2].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('');
+}
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
+function go(v){
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if(v === 'set'){ fillSet(); $('bk').value = JSON.stringify(S); renderLog(); }
+  window.scrollTo(0, 0);
+}
+const nowTime = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+/* ---------- events ---------- */
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b) go(b.dataset.v); });
+$('fSess').addEventListener('input', renderCalc);
+$('fSess').addEventListener('submit', e => {
+  e.preventDefault(); const v = formVal();
+  if(v.s2 < v.s1){ toast('Baterai akhir harus ≥ awal'); return; }
+  if(editId){ const i = S.sessions.findIndex(s => s.id === editId); S.sessions[i] = Object.assign({id: editId}, v); logAct('Sesi ' + v.date + ' diubah'); toast('Sesi diperbarui'); }
+  else { S.sessions.push(Object.assign({id: uid()}, v)); S.live = null; logAct('Sesi ' + v.date + ' disimpan: ' + v.s1 + '→' + v.s2 + '%, ' + rp(calc(v).cost)); toast('Sesi tersimpan'); }
+  save(); resetForm(); render(); go('home');
+});
+$('fCancel').addEventListener('click', () => { resetForm(); go('hist'); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.id === 'btnFinish'){ resetForm(); fillForm(Object.assign({}, S.live, {t2: nowTime(), s2: S.live.startTs ? Math.round(liveSoc(S.live)) : ''})); go('add'); $('fS2').focus(); }
+  if(t.dataset.edit){ const s = S.sessions.find(x => x.id === t.dataset.edit); editId = s.id; fillForm(s); $('formTitle').textContent = 'Ubah sesi'; $('fSave').textContent = 'Simpan perubahan'; $('fCancel').hidden = false; go('add'); }
+  if(t.dataset.del){ if(t.dataset.sure){ S.sessions = S.sessions.filter(x => x.id !== t.dataset.del); logAct('Sesi dihapus'); save(); render(); toast('Sesi dihapus'); } else { t.dataset.sure = 1; t.textContent = 'Yakin hapus?'; } }
+  const k = today().slice(0, 7);
+  if(t.dataset.pay){ const b = S.bills.find(x => x.id === t.dataset.pay); payDialog(b, k); }
+  if(t.dataset.unpay){ const b = S.bills.find(x => x.id === t.dataset.unpay); delete b.paid[k]; logAct(b.name + ' batal lunas'); save(); render(); }
+  if(t.dataset.ebill){ const b = S.bills.find(x => x.id === t.dataset.ebill); editBill = b.id; $('bName').value = b.name; $('bAmt').value = b.amt || ''; $('bDay').value = b.day; $('billFormTitle').textContent = 'Ubah tagihan'; $('bName').focus(); }
+  if(t.dataset.dbill){ if(t.dataset.sure){ S.bills = S.bills.filter(x => x.id !== t.dataset.dbill); save(); render(); } else { t.dataset.sure = 1; t.textContent = 'Yakin hapus?'; } }
+  if(t.dataset.confirmpay){ const b = S.bills.find(x => x.id === t.dataset.confirmpay); const inp = $('payAmt'); b.paid = b.paid || {}; b.paid[k] = +inp.value || b.amt || 0; logAct(b.name + ' lunas ' + rp(b.paid[k])); save(); render(); toast(b.name + ' lunas'); }
+});
+function payDialog(b, k){
+  const card = document.querySelector('[data-pay="' + b.id + '"]').closest('.btns');
+  card.innerHTML = '<div style="width:100%"><label for="payAmt">Jumlah dibayar (Rp)</label><input id="payAmt" type="number" inputmode="numeric" value="' + (b.amt || '') + '"></div><button data-confirmpay="' + b.id + '">Konfirmasi lunas</button>';
+  $('payAmt').focus();
+}
+$('hMonth').addEventListener('change', renderHist);
+$('fBill').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = {name: $('bName').value.trim(), amt: +$('bAmt').value || 0, day: Math.min(28, Math.max(1, +$('bDay').value || 1))};
+  if(editBill){ Object.assign(S.bills.find(x => x.id === editBill), v); editBill = null; $('billFormTitle').textContent = 'Tambah tagihan'; }
+  else S.bills.push(Object.assign({id: uid(), paid: {}}, v));
+  logAct('Tagihan ' + v.name + ' disimpan'); $('fBill').reset(); $('bDay').value = 20; save(); render(); toast('Tagihan tersimpan');
+});
+$('fSet').addEventListener('submit', e => {
+  e.preventDefault();
+  S.cfg = {tarif: +$('cTarif').value || 0, ppj: +$('cPpj').value || 0, bat: +$('cBat').value || 60, eff: Math.min(100, +$('cEff').value || 88), kw: +$('cKw').value || 3.5, va: +$('cVa').value || 0, night: $('cNight').checked};
+  logAct('Pengaturan diubah'); save(); render(); toast('Pengaturan tersimpan');
+});
+$('btnCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Backup disalin'); } catch(e){ $('bk').select(); toast('Salin manual dari kotak'); } });
+$('btnBkFile').addEventListener('click', async () => { try { await dl.save({filename: 'cas-ut-backup-' + today() + '.json', data: JSON.stringify(S, null, 1)}); logAct('Backup diunduh'); save(); } catch(e){ toast('Gagal membuat file'); } });
+$('bkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try { const d = JSON.parse(await f.text()); if(!d.cfg || !Array.isArray(d.sessions)) throw 0; merge(d); logAct('Data dipulihkan dari file'); save(); render(); renderLog(); toast('Data dipulihkan'); } catch(err){ toast('File backup tidak valid'); }
+  e.target.value = '';
+});
+$('btnRestore').addEventListener('click', () => { try { const d = JSON.parse($('bk').value); if(!d.cfg || !Array.isArray(d.sessions)) throw 0; merge(d); save(); render(); toast('Data dipulihkan'); } catch(e){ toast('Backup tidak valid'); } });
+
+/* ---------- .ics pengingat ---------- */
+function ics(){
+  const d = new Date(), stamp = d.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const clean = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, ' ');
+  const ev = S.bills.map(b => {
+    const start = new Date(d.getFullYear(), d.getMonth(), b.day);
+    if(start < new Date(d.getFullYear(), d.getMonth(), d.getDate())) start.setMonth(start.getMonth() + 1);
+    const ds = start.getFullYear() + pad(start.getMonth() + 1) + pad(start.getDate());
+    return ['BEGIN:VEVENT', 'UID:casut-' + b.id + '@aion', 'DTSTAMP:' + stamp, 'DTSTART;TZID=Asia/Jakarta:' + ds + 'T090000', 'DURATION:PT30M',
+      'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + b.day, 'SUMMARY:Bayar ' + clean(b.name) + (b.amt ? ' (' + clean(rp(b.amt)) + ')' : ''),
+      'DESCRIPTION:' + clean(b.pln ? 'Tagihan PLN pascabayar. Bayar lewat PLN Mobile / m-banking sebelum tgl 20 agar tidak kena denda.' : 'Pengingat dari Cas UT'),
+      'BEGIN:VALARM', 'TRIGGER:-P3D', 'ACTION:DISPLAY', 'DESCRIPTION:3 hari lagi: ' + clean(b.name), 'END:VALARM',
+      'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Hari ini: ' + clean(b.name), 'END:VALARM', 'END:VEVENT'].join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CasUT//ID', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Tagihan Rumah',
+    'BEGIN:VTIMEZONE', 'TZID:Asia/Jakarta', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0700', 'TZOFFSETTO:+0700', 'TZNAME:WIB', 'END:STANDARD', 'END:VTIMEZONE',
+    ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+const dl = {save: async ({filename, data, type}) => {
+  const blob = new Blob([data], {type: type || (filename.endsWith('.ics') ? 'text/calendar' : 'application/json')});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}};
+$('btnIcs').addEventListener('click', async () => {
+  try { await dl.save({filename: 'pengingat-tagihan.ics', data: ics()}); toast('Buka file → Tambahkan ke Kalender'); } catch(e){ toast('Gagal membuat file'); }
+});
+
+/* ---------- init ---------- */
+resetForm(); render();
+$('syncState').textContent = 'v' + VERSION;
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
